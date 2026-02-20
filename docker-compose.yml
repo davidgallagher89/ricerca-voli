@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  # 1. Il Database Relazionale (PostgreSQL)
+  database:
+    image: postgres:15-alpine
+    container_name: voli-db
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password123
+      POSTGRES_DB: voli_db
+    ports:
+      - "5432:5432"
+    networks:
+      - voli-network
+
+  # 2. Il Broker di Messaggistica (RabbitMQ)
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: voli-broker
+    ports:
+      - "5672:5672"   
+      - "15672:15672" 
+    networks:
+      - voli-network
+
+  # 3. Il tuo Server (Node.js)
+  backend:
+    build: ./backend
+    container_name: voli-backend
+    ports:
+      - "3000:3000" 
+    volumes:
+      - ./backend:/usr/src/app
+    depends_on:
+      - rabbitmq
+      - database
+    networks:
+      - voli-network
+
+networks:
+  voli-network:
+    driver: bridge
